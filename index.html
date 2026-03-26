@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Para Araceli 🖤🎀</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Special+Elite&display=swap');
+
+        :root {
+            --dark: #050505;
+            --pink: #ffb7c5;
+            --gold: #d4af37;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            background: var(--dark);
+            color: white;
+            font-family: 'Special Elite', serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Universo y Estrellas */
+        .universe {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.3); }
+        }
+
+        /* Centro Visual: La 'A' y la Corona */
+        .visual-core {
+            position: absolute;
+            z-index: 2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .letter-a {
+            font-family: 'Dancing Script', cursive;
+            font-size: 11rem;
+            color: var(--pink);
+            text-shadow: 0 0 40px rgba(255, 183, 197, 0.7);
+            z-index: 3;
+        }
+
+        .orbit {
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            animation: rotate 25s linear infinite;
+        }
+
+        .orbit span {
+            position: absolute;
+            left: 50%;
+            transform-origin: 0 160px;
+            font-size: 1.4rem;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Cartas */
+        .ui-layer {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            max-width: 300px;
+        }
+
+        .card {
+            background: rgba(0, 0, 0, 0.85);
+            border: 1px solid var(--pink);
+            padding: 18px;
+            border-radius: 2px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255, 183, 197, 0.1);
+        }
+
+        .card.main {
+            grid-column: span 2;
+            border: 2px solid white;
+            background: linear-gradient(45deg, #000, #1a1b1c);
+            font-weight: bold;
+            color: var(--pink);
+        }
+
+        /* Modal */
+        #modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.97);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .paper {
+            background: #fff;
+            color: #111;
+            width: 85%;
+            max-width: 400px;
+            padding: 30px;
+            border-top: 10px solid var(--pink);
+            box-shadow: 0 0 30px rgba(255,255,255,0.1);
+            position: relative;
+        }
+
+        .aro-header {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: #d63384;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        #text-content { font-size: 1.1rem; line-height: 1.6; }
+
+        .decision {
+            margin-top: 20px;
+            border-top: 1px dashed #ccc;
+            padding-top: 15px;
+            font-size: 0.9rem;
+        }
+
+        .close-btn {
+            margin-top: 25px;
+            padding: 10px 20px;
+            background: #000;
+            color: #fff;
+            border: none;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="universe" id="stars"></div>
+
+    <div class="visual-core">
+        <div class="letter-a">A</div>
+        <div class="orbit" id="orbit-icons"></div>
+    </div>
+
+    <div class="ui-layer">
+        <div class="grid">
+            <div class="card" onclick="openMsg(0)">🦇</div>
+            <div class="card" onclick="openMsg(1)">💗</div>
+            <div class="card" onclick="openMsg(2)">⭐</div>
+            <div class="card" onclick="openMsg(3)">🎀</div>
+            <div class="card main" onclick="openMsg(4)">ARACELI, LEEME ✨</div>
+        </div>
+    </div>
+
+    <div id="modal">
+        <div class="paper">
+            <div id="text-content"></div>
+            <div id="final-choice" class="decision" style="display:none;">
+                <p>(Acepto, te amo muchísimo) = <span style="color:#d63384">Sí papu</span></p>
+                <p>(No acepto, te odio) = <span style="color:#666">Lo siento</span></p>
+            </div>
+            <button class="close-btn" onclick="closeMsg()">Cerrar</button>
+        </div>
+    </div>
+
+    <div id="audio"></div>
+
+    <script>
+        // Generar Estrellas
+        const starContainer = document.getElementById('stars');
+        for (let i = 0; i < 80; i++) {
+            const s = document.createElement('div');
+            s.className = 'star';
+            s.style.width = Math.random() * 3 + 'px';
+            s.style.height = s.style.width;
+            s.style.left = Math.random() * 100 + 'vw';
+            s.style.top = Math.random() * 100 + 'vh';
+            s.style.animationDelay = Math.random() * 3 + 's';
+            starContainer.appendChild(s);
+        }
+
+        // Generar Iconos en Orbita
+        const orbit = document.getElementById('orbit-icons');
+        const icons = ['🦇', '💗', '⭐', '🎀', '🦇', '💗', '⭐', '🎀'];
+        icons.forEach((icon, i) => {
+            const span = document.createElement('span');
+            span.innerText = icon;
+            span.style.transform = `rotate(${i * (360/icons.length)}deg)`;
+            orbit.appendChild(span);
+        });
+
+        const messages = [
+            "Araceli, te amo demasiado mucho realmente. No hay distancia que logre apagar lo que siento, porque pienso en ti todo el día, cada segundo. Eres mi pensamiento favorito.",
+            "Me di cuenta que compararte con la luna lo harán muchos, por eso prefiero decirte que eres hermosa como el sol, porque a la luna cualquiera la admira, pero ante un brillo como el tuyo no cualquiera sostiene la mirada.",
+            "<span class='aro-header'>¡Aro, aro, aro!</span>En el jardín de mi pecho, una rosa floreció,<br>con el aroma de tu nombre, mi alma se iluminó.<br>No importa que estemos lejos, ni que el monte sea espeso,<br>que mi amor cruza fronteras para mandarte un beso.<br>¡Relaciones a distancia dicen que son de pensarse,<br>pero por una mujer como vos, vale la pena esperarse!",
+            "Eres el equilibrio perfecto de mi mundo. Tienes esa esencia única que me cautivó desde el primer momento. No necesito tenerte al lado para saber que eres la única para mí.",
+            "Araceli... me gustas bastante, más de lo que las palabras pueden explicar. ¿Me das el honor de ser tu novio?"
+        ];
+
+        let typing = false;
+
+        function openMsg(n) {
+            if(typing) return;
+            document.getElementById('modal').style.display = 'flex';
+            const target = document.getElementById('text-content');
+            const choice = document.getElementById('final-choice');
+            target.innerHTML = "";
+            choice.style.display = 'none';
+
+            let char = 0;
+            typing = true;
+
+            // Detectar si es el Aro Aro para no usar el efecto de escritura lento en el HTML
+            const isAro = messages[n].includes('aro-header');
+            
+            function type() {
+                if(char < messages[n].length) {
+                    // Si encontramos un tag HTML, lo saltamos para que funcione el estilo
+                    if(messages[n][char] === '<') {
+                        let tag = "";
+                        while(messages[n][char] !== '>') {
+                            tag += messages[n][char];
+                            char++;
+                        }
+                        tag += '>';
+                        target.innerHTML += tag;
+                        char++;
+                    }
+                    target.innerHTML += messages[n].charAt(char);
+                    char++;
+                    setTimeout(type, isAro ? 20 : 40);
+                } else {
+                    typing = false;
+                    if(n === 4) choice.style.display = 'block';
+                }
+            }
+            type();
+
+            if(!window.played) {
+                document.getElementById('audio').innerHTML = '<iframe width="0" height="0" src="https://www.youtube.com/embed/fA_f9E6H_rI?autoplay=1" frameborder="0" allow="autoplay"></iframe>';
+                window.played = true;
+            }
+        }
+
+        function closeMsg() {
+            document.getElementById('modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
